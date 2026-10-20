@@ -6,3 +6,10 @@
 /* Progressive enhancement: entrance-animated blocks start hidden (theme CSS) and are revealed by
    site.js. Without JavaScript they must simply be visible. */
 html:not(.js) .eb_animation { visibility: visible !important; opacity: 1 !important; }
+
+/* Investigación, first row ("Investigación" + "Áreas"): the saved block markup wraps each column in an extra
+   .wp-block-essential-blocks-column div, so the Essential Blocks widths (64% / 36%, 50% on tablets) were taken
+   from that content-sized wrapper instead of the row. On the original site this squeezed "Áreas" into a ~140px
+   strip and pushed its group photo up over the main menu. Without a box of its own, the inner column is sized
+   against the row as Essential Blocks intends. */
+.eb-row-kc5kr7f > .eb-row-wrapper > .eb-row-inner > .wp-block-essential-blocks-column { display: contents; }

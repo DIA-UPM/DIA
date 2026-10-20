@@ -45,6 +45,8 @@ export async function blockWordPress(context) {
 
 /** Scrolls through the page so lazy content, counters and entrance animations run. */
 export async function scrollThrough(page) {
+  // site.js starts listening for scroll (entrance animations) 500 ms after load, like the original theme
+  await page.waitForTimeout(600);
   await page.evaluate(async () => {
     // the theme sets `scroll-behavior: smooth`; jump instantly so every section enters the viewport
     for (let y = 0; y < document.documentElement.scrollHeight; y += 300) { window.scrollTo({ top: y, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); }
