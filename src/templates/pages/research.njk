@@ -1,18 +1,33 @@
 {% extends "layouts/base.njk" %}
-{#- /investigacion_dia/ — data/research.json -#}
+{#- /investigacion_dia/ — Contenido: data/research.json (solo textos, enlaces e imágenes).
+    El diseño (identificadores de bloque de Essential Blocks) está aquí, por posición; si se añaden
+    más contadores o grupos que identificadores, se reutilizan cíclicamente. -#}
+{%- macro pick(ids, i) %}{{ ids[i % (ids | length)] }}{% endmacro -%}
 {% block content %}
+{%- set counterIds = ['1zfjuhz', '3kwzisw', 'ry276kq'] -%}
+{%- set groupDesign = [
+  { tabId: '7', wrapper: 'hfplefu', align: 'outer', heading: '8ne1ae4', button: 'f8to60i' },
+  { tabId: '8', wrapper: 'ixvoz7g', align: 'outer', heading: '9txpikt', button: '4pvk34j' },
+  { tabId: '5', wrapper: 'dtmw383', align: 'inner', heading: '2bi7sph', button: 'npagy8z' },
+  { tabId: '9', wrapper: '7zyfi8c', align: 'outer', heading: '83igprt', button: 'henr474' },
+  { tabId: '10', wrapper: '0l7j3ai', align: 'outer', heading: '23nae22', button: 'obtiu8w' },
+  { tabId: '11', wrapper: 'dz9j0sw', align: 'outer', heading: 'lvujk3s', button: '2nwebrv' },
+  { tabId: '12', wrapper: 'hnb19ki', align: 'outer', heading: 'dxh7l7z', button: 'p9tit5l' },
+  { tabId: '13', wrapper: '0s3zs', align: 'outer', wide: true, heading: 'q1t9g', button: 'j18yz' },
+  { tabId: '14', wrapper: '34qu8nk', align: 'outer', wide: true, heading: 'xrqdi', button: 'kjly6' }
+] %}
 <div id="primary" class="content-area primary">
 <main id="main" class="site-main">
 <article class="page type-page status-publish ast-article-single">
 <header class="entry-header ">
-<h1 class="entry-title">{{ research.pageTitle }}</h1>			</header>
+<h1 class="entry-title">{{ research.title }}</h1>			</header>
 <div class="entry-content clear">
 <div class="wp-block-essential-blocks-wrapper alignfull  root-eb-wrapper-c88gsp3"><div class="eb-parent-wrapper eb-parent-eb-wrapper-c88gsp3 "><div class="eb-wrapper-outer eb-wrapper-c88gsp3"><div class="eb-wrapper-inner"><div class="eb-wrapper-inner-blocks eb-wrapper-align-center">
 <div class="wp-block-essential-blocks-row alignfull  root-eb-row-kc5kr7f"><div class="eb-parent-wrapper eb-parent-eb-row-kc5kr7f "><div class="eb-row-root-container eb-row-kc5kr7f" data-id="eb-row-kc5kr7f"><div class="eb-row-wrapper"><div class="eb-row-inner">
 <div class="wp-block-essential-blocks-column  root-eb-column-1u50nlq"><div class="eb-parent-wrapper eb-parent-eb-column-1u50nlq "><div class="eb-column-wrapper eb-column-1u50nlq"><div class="eb-column-inner">
-<div class="wp-block-essential-blocks-advanced-heading  root-eb-advance-heading-jtzjtfs"><div class="eb-parent-wrapper eb-parent-eb-advance-heading-jtzjtfs "><div class="eb-advance-heading-wrapper eb-advance-heading-jtzjtfs button-1" data-id="eb-advance-heading-jtzjtfs"><h2 class="eb-ah-title">{{ research.intro.title }} </h2><p class="eb-ah-subtitle">{{ research.intro.textHtml | safe }}</p></div></div></div>
-{% for c in research.counters %}
-<div class="wp-block-essential-blocks-number-counter  root-eb-counter-{{ c.style }}"><div class="eb-parent-wrapper eb-parent-eb-counter-{{ c.style }} "><div class="eb-counter-{{ c.style }} eb-counter-wrapper">{% if c.image %}<div class="icon-img-wrapper"><div class="eb-counter-image-wrapper"><img decoding="async" class="eb-counter-image" src="{{ c.image }}" alt=""></div></div>{% endif %}<div class="counter-contents-wrapper"><h4 class="eb-counter-number"><span class="eb-counter-prefix"></span><span class="eb-counter eb-counter-number" data-duration="1000" data-startvalue="0" data-target="{{ c.value }}" data-separator="," data-isshowseparator="false">0</span><span class="eb-counter-suffix"></span></h4><h3 class="eb-counter-title">{{ c.text }}</h3></div></div></div></div>
+<div class="wp-block-essential-blocks-advanced-heading  root-eb-advance-heading-jtzjtfs"><div class="eb-parent-wrapper eb-parent-eb-advance-heading-jtzjtfs "><div class="eb-advance-heading-wrapper eb-advance-heading-jtzjtfs button-1" data-id="eb-advance-heading-jtzjtfs"><h2 class="eb-ah-title">{{ research.intro.title }} </h2><p class="eb-ah-subtitle">{{ research.intro.text | safe }}</p></div></div></div>
+{% for c in research.counters %}{% set cid = pick(counterIds, loop.index0) %}
+<div class="wp-block-essential-blocks-number-counter  root-eb-counter-{{ cid }}"><div class="eb-parent-wrapper eb-parent-eb-counter-{{ cid }} "><div class="eb-counter-{{ cid }} eb-counter-wrapper">{% if c.image %}<div class="icon-img-wrapper"><div class="eb-counter-image-wrapper"><img decoding="async" class="eb-counter-image" src="{{ c.image }}" alt=""></div></div>{% endif %}<div class="counter-contents-wrapper"><h4 class="eb-counter-number"><span class="eb-counter-prefix"></span><span class="eb-counter eb-counter-number" data-duration="1000" data-startvalue="0" data-target="{{ c.value }}" data-separator="," data-isshowseparator="false">0</span><span class="eb-counter-suffix"></span></h4><h3 class="eb-counter-title">{{ c.text }}</h3></div></div></div></div>
 {% endfor %}
 <div class="wp-block-essential-blocks-advanced-heading  root-eb-advance-heading-mj42vni" id="grupos-investigacion"><div class="eb-parent-wrapper eb-parent-eb-advance-heading-mj42vni eb_animation eb___animated eb___fadeInUp"><div class="eb-advance-heading-wrapper eb-advance-heading-mj42vni button-1" data-id="eb-advance-heading-mj42vni"><h2 class="eb-ah-title">{{ research.groupsIntro.title }} </h2><p class="eb-ah-subtitle">{{ research.groupsIntro.text }}</p></div></div></div>
 </div></div></div></div>
@@ -25,13 +40,13 @@
 </div></div></div></div>
 </div></div></div></div></div>
 
-<div class="wp-block-essential-blocks-advanced-tabs alignwide algomindai_tabmark  root-eb-advanced-tabs-cg12jgf"><div class="eb-parent-wrapper eb-parent-eb-advanced-tabs-cg12jgf eb_animation eb___animated eb___fadeInUp"><div class="eb-advanced-tabs-cg12jgf eb-advanced-tabs-wrapper horizontal" data-min-height="true"><div class="eb-tabs-nav"><ul class="tabTitles" data-tabs-ul-id="eb-advanced-tabs-cg12jgf" role="tablist">{% for g in research.groups %}<li data-title-tab-id="{{ g.style.tabId }}" class="{{ 'active' if loop.first else 'inactive' }}" role="tab" tabindex="0" aria-selected="{{ 'true' if loop.first else 'false' }}"><img decoding="async" src="{{ g.logo }}" alt=""><h6 class="tab-title-text">{{ g.name }}</h6></li>{% endfor %}</ul></div>
+<div class="wp-block-essential-blocks-advanced-tabs alignwide algomindai_tabmark  root-eb-advanced-tabs-cg12jgf"><div class="eb-parent-wrapper eb-parent-eb-advanced-tabs-cg12jgf eb_animation eb___animated eb___fadeInUp"><div class="eb-advanced-tabs-cg12jgf eb-advanced-tabs-wrapper horizontal" data-min-height="true"><div class="eb-tabs-nav"><ul class="tabTitles" data-tabs-ul-id="eb-advanced-tabs-cg12jgf" role="tablist">{% for g in research.groups %}{% set gd = groupDesign[loop.index0] or { tabId: 100 + loop.index, wrapper: 'hnb19ki', align: 'outer', heading: 'dxh7l7z', button: 'p9tit5l' } %}<li data-title-tab-id="{{ gd.tabId }}" class="{{ 'active' if loop.first else 'inactive' }}" role="tab" tabindex="0" aria-selected="{{ 'true' if loop.first else 'false' }}"><img decoding="async" src="{{ g.logo }}" alt=""><h6 class="tab-title-text">{{ g.name }}</h6></li>{% endfor %}</ul></div>
 <div class="eb-tabs-contents">
-{% for g in research.groups %}
-<div class="eb-tab-wrapper {{ 'active' if loop.first else 'inactive' }}" data-tab-id="{{ g.style.tabId }}" data-tab-parent-id="eb-advanced-tabs-cg12jgf" role="tabpanel"><div class="eb-tab-inner">
-<div class="wp-block-essential-blocks-wrapper {{ 'alignwide' if g.style.wrapperAlignWide else 'alignfull' }}  root-eb-wrapper-{{ g.style.wrapper }}"><div class="eb-parent-wrapper eb-parent-eb-wrapper-{{ g.style.wrapper }} "><div class="eb-wrapper-outer eb-wrapper-{{ g.style.wrapper }}{% if g.style.wrapperAlign == 'outer' %} eb-wrapper-align-center{% endif %}"><div class="eb-wrapper-inner"><div class="eb-wrapper-inner-blocks{% if g.style.wrapperAlign == 'inner' %} eb-wrapper-align-center{% endif %}">
-<div class="wp-block-essential-blocks-advanced-heading  root-eb-advance-heading-{{ g.style.heading }}"><div class="eb-parent-wrapper eb-parent-eb-advance-heading-{{ g.style.heading }} "><div class="eb-advance-heading-wrapper eb-advance-heading-{{ g.style.heading }} button-1" data-id="eb-advance-heading-{{ g.style.heading }}"><h2 class="eb-ah-title"><strong>🔵</strong>  {{ g.title | safe }}</h2><p class="eb-ah-subtitle">{{ g.descriptionHtml | safe }}</p></div></div></div>
-<div class="wp-block-essential-blocks-button  root-eb-button-{{ g.style.button }}"><div class="eb-parent-wrapper eb-parent-eb-button-{{ g.style.button }} "><div class="eb-button-wrapper eb-button-alignment eb-button-{{ g.style.button }}"><div class="eb-button"><a class="eb-button-anchor" href="{{ g.url }}" target="_blank" rel="noopener">{{ g.buttonLabel }}</a></div></div></div></div>
+{% for g in research.groups %}{% set gd = groupDesign[loop.index0] or { tabId: 100 + loop.index, wrapper: 'hnb19ki', align: 'outer', heading: 'dxh7l7z', button: 'p9tit5l' } %}
+<div class="eb-tab-wrapper {{ 'active' if loop.first else 'inactive' }}" data-tab-id="{{ gd.tabId }}" data-tab-parent-id="eb-advanced-tabs-cg12jgf" role="tabpanel"><div class="eb-tab-inner">
+<div class="wp-block-essential-blocks-wrapper {{ 'alignwide' if gd.wide else 'alignfull' }}  root-eb-wrapper-{{ gd.wrapper }}"><div class="eb-parent-wrapper eb-parent-eb-wrapper-{{ gd.wrapper }} "><div class="eb-wrapper-outer eb-wrapper-{{ gd.wrapper }}{% if gd.align == 'outer' %} eb-wrapper-align-center{% endif %}"><div class="eb-wrapper-inner"><div class="eb-wrapper-inner-blocks{% if gd.align == 'inner' %} eb-wrapper-align-center{% endif %}">
+<div class="wp-block-essential-blocks-advanced-heading  root-eb-advance-heading-{{ gd.heading }}"><div class="eb-parent-wrapper eb-parent-eb-advance-heading-{{ gd.heading }} "><div class="eb-advance-heading-wrapper eb-advance-heading-{{ gd.heading }} button-1" data-id="eb-advance-heading-{{ gd.heading }}"><h2 class="eb-ah-title"><strong>🔵</strong>  {{ (g.title or g.name) | safe }}</h2><p class="eb-ah-subtitle">{{ g.description | safe }}</p></div></div></div>
+<div class="wp-block-essential-blocks-button  root-eb-button-{{ gd.button }}"><div class="eb-parent-wrapper eb-parent-eb-button-{{ gd.button }} "><div class="eb-button-wrapper eb-button-alignment eb-button-{{ gd.button }}"><div class="eb-button"><a class="eb-button-anchor" href="{{ g.url }}" target="_blank" rel="noopener">{{ g.buttonLabel }}</a></div></div></div></div>
 </div></div></div></div></div>
 </div></div>
 {% endfor %}

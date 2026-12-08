@@ -54,8 +54,12 @@ Rules of thumb:
 * **Texts** may contain simple HTML (`<strong>`, `<br>`, `<a href="…">`) where the field name ends in `Html`
   or where the original text had it.
 * **Images** go in `public/assets/…` and are referenced as `/assets/…`. The build fails if a referenced file is missing.
-* **Fields called `id`, `column`, `style`, `tabId`** identify the original design of a block (its CSS). Do not
-  change them. To add a card/group/tab, copy an existing item *including* those fields, then change the texts.
+* **`data/` holds only content** (texts, links, images). The design of each block (the Essential Blocks ids
+  that select its CSS, heading tags, animations, colours) lives in the page templates (`src/templates/pages/*.njk`,
+  `components/footer.njk`). Lists (cards, counters, groups, staff grids…) take the design of their position; if you
+  add more items than the template has ids for, the ids are reused cyclically. Each schema in `schemas/` documents
+  the fields in Spanish (`title`/`description`), which the content manager uses as labels and help; fields marked
+  `readOnly` are technical and hidden there.
 * **People**: to add a person copy an existing `data/personnel/*.json`, rename the file to the new slug, set
   `slug` to the same value, fill the fields and put the photo in `public/assets/uploads/…`. `category` decides
   in which grid of "Presentación" the person appears (`catedraticos`, `profesor-titular`, `profesor-contratado-doctor`,

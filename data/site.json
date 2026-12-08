@@ -23,8 +23,7 @@
     "src": "/assets/uploads/2024/01/Logo-conjunto-dia-ets-upm5x.svg",
     "width": 544,
     "height": 115,
-    "alt": "Departamento de Inteligencia Artificial",
-    "note": "Logo used by pages whose header is not transparent (archives, 404…), as on the original site."
+    "alt": "Departamento de Inteligencia Artificial"
   },
   "preloadFonts": [
     "/assets/fonts/noto-sans-hanunoo/f0Xs0fCv8dxkDWlZSoXOj6CphMloFvErGJk.woff2",
@@ -46,13 +45,12 @@
       "Escuela Técnica Superior de Ingenieros Informáticos",
       "Universidad Politécnica de Madrid",
       "28660 Boadilla del Monte, Madrid, España",
-      "Tlfno. de Secretaría: +34-91-067-3074 ",
+      "Tlfno. de Secretaría: +34-91-067-3074",
       "Oficina de Secretaría: despacho D-2213-Bloque 2"
     ],
     "linkColumns": [
       {
         "title": "MÁSTERES OFICIALES",
-        "wrapInSpan": true,
         "links": [
           {
             "label": "Máster Universitario en Inteligencia Artificial",
@@ -70,7 +68,6 @@
       },
       {
         "title": "MÁSTERES PROPIOS",
-        "wrapInSpan": false,
         "links": [
           {
             "label": "Máster en fundamentos y aplicaciones de la Inteligencia Artificial",

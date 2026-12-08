@@ -1,88 +1,409 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Portada (data/homepage.json)",
-  "description": "Textos, tarjetas y listas de la portada. Los campos id/column/style/tabId identifican el estilo original del bloque: no cambiarlos; al añadir una tarjeta copiar los de otra.",
+  "description": "Textos, tarjetas y listas de la portada. Solo contiene contenido: el diseño (bloques, colores, animaciones) está en src/templates/pages/home.njk. Los textos admiten HTML sencillo (<br>, <strong>, <a>).",
   "type": "object",
-  "required": ["page", "hero", "reference", "research", "education", "topStories"],
+  "required": [
+    "page",
+    "hero",
+    "reference",
+    "research",
+    "education",
+    "topStories"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "page": { "$ref": "#/definitions/page" },
+    "page": {
+      "$ref": "#/definitions/page"
+    },
     "hero": {
+      "title": "Cabecera",
       "type": "object",
-      "required": ["kicker", "title", "image", "claim", "claimText", "logo"],
+      "required": [
+        "kicker",
+        "title",
+        "claim",
+        "claimText",
+        "image",
+        "logo"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "kicker": { "$ref": "#/definitions/heading" }, "title": { "$ref": "#/definitions/heading" },
-        "claim": { "$ref": "#/definitions/heading" }, "claimText": { "$ref": "#/definitions/heading" },
-        "image": { "$ref": "#/definitions/image" }, "logo": { "$ref": "#/definitions/image" }
+        "kicker": {
+          "title": "Antetítulo",
+          "type": "string"
+        },
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "claim": {
+          "title": "Lema",
+          "description": "Texto grande de la derecha. <br> marca el salto de línea.",
+          "type": "string"
+        },
+        "claimText": {
+          "title": "Texto bajo el lema",
+          "type": "string"
+        },
+        "image": {
+          "title": "Imagen principal",
+          "$ref": "#/definitions/image"
+        },
+        "logo": {
+          "title": "Logotipo de la UPM",
+          "$ref": "#/definitions/image"
+        }
       }
     },
     "reference": {
+      "title": "Referente nacional e internacional",
       "type": "object",
-      "required": ["heading", "stats"],
+      "required": [
+        "title",
+        "text",
+        "stats"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "heading": { "$ref": "#/definitions/heading" },
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "text": {
+          "title": "Texto",
+          "type": "string"
+        },
         "stats": {
-          "type": "array", "minItems": 1,
-          "items": { "type": "object", "required": ["column", "counter", "note"], "properties": { "column": { "type": "string" }, "counter": { "$ref": "#/definitions/counter" }, "note": { "$ref": "#/definitions/heading" } } }
+          "title": "Cifras",
+          "description": "Cada cifra se anima desde 0 hasta su valor.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "title": "Cifra",
+            "type": "object",
+            "required": [
+              "value",
+              "label",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "title": "Valor",
+                "type": "number"
+              },
+              "label": {
+                "title": "Qué cuenta",
+                "type": "string"
+              },
+              "text": {
+                "title": "Explicación",
+                "type": "string"
+              }
+            }
+          }
         }
       }
     },
     "research": {
+      "title": "Grupos de investigación",
       "type": "object",
-      "required": ["heading", "intro", "rows"],
+      "required": [
+        "title",
+        "intro",
+        "groups"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "heading": { "$ref": "#/definitions/heading" }, "intro": { "$ref": "#/definitions/heading" },
-        "rows": { "type": "array", "items": { "type": "array", "items": { "$ref": "#/definitions/card" } } },
-        "emptyColumns": { "type": "array", "items": { "type": "string" } }
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "intro": {
+          "title": "Introducción",
+          "type": "string"
+        },
+        "groups": {
+          "title": "Grupos",
+          "description": "Los cinco primeros se muestran en la primera fila y el resto en la segunda.",
+          "type": "array",
+          "items": {
+            "title": "Grupo",
+            "$ref": "#/definitions/card"
+          }
+        }
       }
     },
     "education": {
+      "title": "Oferta académica",
       "type": "object",
-      "required": ["heading", "tabs", "officialIntro", "officialPrograms", "ownIntro", "ownPrograms", "expertCourses", "coursesIntro", "courses"],
+      "required": [
+        "title",
+        "intro",
+        "tabs",
+        "officialText",
+        "officialPrograms",
+        "ownText",
+        "ownPrograms",
+        "expertCourses",
+        "coursesText",
+        "courses"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "heading": { "$ref": "#/definitions/heading" },
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "intro": {
+          "title": "Introducción",
+          "type": "string"
+        },
         "tabs": {
+          "title": "Pestañas de titulaciones",
           "type": "array",
           "items": {
-            "type": "object", "required": ["tabId", "title", "list"],
+            "title": "Pestaña",
+            "type": "object",
+            "required": [
+              "title",
+              "programs"
+            ],
+            "additionalProperties": false,
             "properties": {
-              "tabId": { "type": "string" }, "title": { "type": "string" },
-              "list": {
-                "type": "object", "required": ["id", "icon", "items"],
-                "properties": { "items": { "type": "array", "items": { "type": "object", "required": ["label", "url"], "properties": { "label": { "type": "string" }, "url": { "type": "string", "format": "uri" }, "newTab": { "type": "boolean" } } } } }
+              "title": {
+                "title": "Título de la pestaña",
+                "type": "string"
+              },
+              "programs": {
+                "title": "Titulaciones",
+                "type": "array",
+                "items": {
+                  "title": "Titulación",
+                  "type": "object",
+                  "required": [
+                    "label",
+                    "url"
+                  ],
+                  "additionalProperties": false,
+                  "properties": {
+                    "label": {
+                      "title": "Nombre",
+                      "type": "string"
+                    },
+                    "url": {
+                      "title": "Enlace",
+                      "type": "string",
+                      "format": "uri"
+                    },
+                    "newTab": {
+                      "title": "Abrir en otra pestaña",
+                      "type": "boolean"
+                    }
+                  }
+                }
               }
             }
           }
         },
-        "officialIntro": { "$ref": "#/definitions/heading" }, "ownIntro": { "$ref": "#/definitions/heading" }, "coursesIntro": { "$ref": "#/definitions/heading" },
-        "officialPrograms": { "type": "array", "items": { "$ref": "#/definitions/card" } },
-        "ownPrograms": { "type": "array", "items": { "$ref": "#/definitions/card" } },
-        "courses": { "type": "array", "items": { "$ref": "#/definitions/card" } },
-        "expertCourses": {
+        "officialText": {
+          "title": "Texto sobre las titulaciones oficiales",
+          "type": "string"
+        },
+        "officialPrograms": {
+          "title": "Titulaciones oficiales destacadas",
           "type": "array",
-          "items": { "type": "object", "required": ["column", "url", "image", "title"], "properties": { "url": { "type": "string", "format": "uri" }, "image": { "type": "string", "pattern": "^/assets/" }, "title": { "type": "string" } } }
+          "items": {
+            "title": "Titulación",
+            "$ref": "#/definitions/card"
+          }
+        },
+        "ownText": {
+          "title": "Texto sobre los títulos propios",
+          "type": "string"
+        },
+        "ownPrograms": {
+          "title": "Títulos propios",
+          "type": "array",
+          "items": {
+            "title": "Título propio",
+            "$ref": "#/definitions/card"
+          }
+        },
+        "expertCourses": {
+          "title": "Cursos de experto",
+          "type": "array",
+          "items": {
+            "title": "Curso de experto",
+            "type": "object",
+            "required": [
+              "title",
+              "url",
+              "image"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "title": {
+                "title": "Título",
+                "type": "string"
+              },
+              "url": {
+                "title": "Enlace",
+                "type": "string",
+                "format": "uri"
+              },
+              "image": {
+                "title": "Imagen",
+                "type": "string",
+                "pattern": "^/assets/"
+              }
+            }
+          }
+        },
+        "coursesText": {
+          "title": "Texto sobre otros cursos",
+          "type": "string"
+        },
+        "courses": {
+          "title": "Otros cursos",
+          "type": "array",
+          "items": {
+            "title": "Curso",
+            "$ref": "#/definitions/card"
+          }
         }
       }
     },
     "topStories": {
-      "type": "object", "required": ["heading", "intro", "perPage"],
-      "properties": { "heading": { "$ref": "#/definitions/heading" }, "intro": { "$ref": "#/definitions/heading" }, "perPage": { "type": "integer", "minimum": 1 } }
+      "title": "Top Stories (noticias)",
+      "type": "object",
+      "required": [
+        "title",
+        "intro",
+        "perPage"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "intro": {
+          "title": "Introducción",
+          "type": "string"
+        },
+        "perPage": {
+          "title": "Noticias por página",
+          "type": "integer",
+          "minimum": 1
+        }
+      }
     }
   },
   "definitions": {
-    "page": { "type": "object", "required": ["seo"], "properties": { "seo": { "type": "object", "required": ["title"] } } },
-    "heading": {
-      "type": "object", "required": ["id", "titleTag", "title"],
+    "page": {
+      "title": "Página (SEO)",
+      "description": "Datos para buscadores y redes sociales.",
+      "type": "object",
+      "required": [
+        "seo"
+      ],
       "properties": {
-        "id": { "type": "string" }, "anim": { "type": "string" }, "preset": { "type": "string" }, "anchor": { "type": "string" },
-        "titleTag": { "enum": ["h1", "h2", "h3", "h4", "h5", "h6", "p"] }, "title": { "type": "string" },
-        "subtitleTag": { "enum": ["h1", "h2", "h3", "h4", "h5", "h6", "p"] }, "subtitle": { "type": "string" }
+        "seo": {
+          "title": "SEO",
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "title": "Título en el navegador y buscadores",
+              "type": "string"
+            },
+            "description": {
+              "title": "Descripción para buscadores",
+              "type": "string"
+            },
+            "ogTitle": {
+              "title": "Título para redes sociales",
+              "type": "string"
+            },
+            "image": {
+              "title": "Imagen para redes sociales",
+              "type": "string"
+            },
+            "ogType": {
+              "type": "string",
+              "readOnly": true
+            },
+            "robots": {
+              "type": "string",
+              "readOnly": true
+            },
+            "modifiedTime": {
+              "type": "string",
+              "readOnly": true
+            }
+          }
+        },
+        "alternates": {
+          "title": "Versiones en otros idiomas",
+          "type": "array",
+          "readOnly": true
+        }
       }
     },
-    "image": { "type": "object", "required": ["id", "src"], "properties": { "src": { "type": "string", "pattern": "^/assets/" }, "alt": { "type": "string" }, "link": { "type": "string", "format": "uri" } } },
-    "counter": { "type": "object", "required": ["id", "value", "title"], "properties": { "value": { "type": "number" }, "title": { "type": "string" } } },
+    "image": {
+      "type": "object",
+      "required": [
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "title": "Imagen",
+          "type": "string",
+          "pattern": "^/assets/"
+        },
+        "alt": {
+          "title": "Texto alternativo",
+          "type": "string"
+        },
+        "link": {
+          "title": "Enlace",
+          "type": "string",
+          "format": "uri"
+        }
+      }
+    },
     "card": {
-      "type": "object", "required": ["id", "column", "url", "title"],
-      "properties": { "id": { "type": "string" }, "column": { "type": "string" }, "url": { "type": "string", "format": "uri" }, "image": { "type": "string", "pattern": "^/assets/" }, "title": { "type": "string" }, "description": { "type": "string" } }
+      "type": "object",
+      "required": [
+        "title",
+        "url"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "description": {
+          "title": "Descripción",
+          "type": "string"
+        },
+        "url": {
+          "title": "Enlace",
+          "type": "string",
+          "format": "uri"
+        },
+        "image": {
+          "title": "Imagen",
+          "type": "string",
+          "pattern": "^/assets/"
+        }
+      }
     }
   }
 }

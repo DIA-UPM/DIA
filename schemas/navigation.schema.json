@@ -2,17 +2,46 @@
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Menú principal (data/navigation.json)",
   "type": "object",
-  "required": ["main"],
-  "properties": { "main": { "type": "array", "items": { "$ref": "#/definitions/item" } } },
+  "required": [
+    "main"
+  ],
+  "properties": {
+    "main": {
+      "type": "array",
+      "items": {
+        "title": "Opción",
+        "$ref": "#/definitions/item"
+      },
+      "title": "Menú principal"
+    }
+  },
   "definitions": {
     "item": {
       "type": "object",
-      "required": ["label"],
+      "required": [
+        "label"
+      ],
       "additionalProperties": false,
       "properties": {
-        "label": { "type": "string", "minLength": 1 },
-        "url": { "type": "string", "pattern": "^(https?://|/|#)" },
-        "children": { "type": "array", "items": { "$ref": "#/definitions/item" } }
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "title": "Texto"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^(https?://|/|#)",
+          "title": "Enlace",
+          "description": "Dirección de la página (/ruta/), externa (https://…) o # si solo abre el submenú."
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "title": "Opción",
+            "$ref": "#/definitions/item"
+          },
+          "title": "Submenú"
+        }
       }
     }
   }

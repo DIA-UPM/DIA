@@ -1,43 +1,362 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Presentación del departamento (data/department.json)",
+  "description": "Textos de la página de presentación. Solo contiene contenido: el diseño está en src/templates/pages/department.njk. Los textos admiten HTML sencillo (<br>, <strong>, <a>).",
   "type": "object",
-  "required": ["page", "ecosystem", "welcome", "management", "teachers", "grids"],
+  "required": [
+    "page",
+    "ecosystem",
+    "welcome",
+    "management",
+    "teachers",
+    "grids"
+  ],
+  "additionalProperties": false,
   "properties": {
-    "page": { "type": "object", "required": ["seo"] },
-    "ecosystem": {
+    "page": {
+      "title": "Página (SEO)",
+      "description": "Datos para buscadores y redes sociales.",
       "type": "object",
-      "required": ["backgroundVideo", "heading", "labels", "diagram", "research", "education", "innovation", "video"],
+      "required": [
+        "seo"
+      ],
       "properties": {
-        "backgroundVideo": { "type": "object", "required": ["mp4"], "properties": { "mp4": { "type": "string", "pattern": "^/assets/" }, "poster": { "type": "string", "pattern": "^/assets/" }, "overlay": { "type": "string" } } },
-        "video": { "type": "object", "required": ["embedUrl"], "properties": { "embedUrl": { "type": "string", "format": "uri" } } }
+        "seo": {
+          "title": "SEO",
+          "type": "object",
+          "required": [
+            "title"
+          ],
+          "properties": {
+            "title": {
+              "title": "Título en el navegador y buscadores",
+              "type": "string"
+            },
+            "description": {
+              "title": "Descripción para buscadores",
+              "type": "string"
+            },
+            "ogTitle": {
+              "title": "Título para redes sociales",
+              "type": "string"
+            },
+            "image": {
+              "title": "Imagen para redes sociales",
+              "type": "string"
+            },
+            "ogType": {
+              "type": "string",
+              "readOnly": true
+            },
+            "robots": {
+              "type": "string",
+              "readOnly": true
+            },
+            "modifiedTime": {
+              "type": "string",
+              "readOnly": true
+            }
+          }
+        },
+        "alternates": {
+          "title": "Versiones en otros idiomas",
+          "type": "array",
+          "readOnly": true
+        }
       }
     },
-    "welcome": { "type": "object", "required": ["title", "columns"] },
-    "management": {
+    "ecosystem": {
+      "title": "Ecosistema del DIA",
       "type": "object",
-      "required": ["heading", "members"],
+      "required": [
+        "title",
+        "subtitle",
+        "backgroundVideo",
+        "diagram",
+        "areas",
+        "innovationLogo",
+        "innovationNote",
+        "video"
+      ],
+      "additionalProperties": false,
       "properties": {
-        "members": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "subtitle": {
+          "title": "Subtítulo",
+          "description": "<br> marca el salto de línea.",
+          "type": "string"
+        },
+        "backgroundVideo": {
+          "title": "Vídeo de fondo",
+          "type": "object",
+          "required": [
+            "video"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "video": {
+              "title": "Vídeo (MP4)",
+              "type": "string",
+              "pattern": "^/assets/"
+            },
+            "poster": {
+              "title": "Imagen mientras carga / en móvil",
+              "type": "string",
+              "pattern": "^/assets/"
+            }
+          }
+        },
+        "diagram": {
+          "title": "Diagrama del ecosistema",
+          "$ref": "#/definitions/image"
+        },
+        "areas": {
+          "title": "Áreas",
+          "description": "Exactamente tres, en este orden: investigación, educación e innovación (01, 02 y 03). El nombre se usa también en las etiquetas del diagrama.",
           "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
           "items": {
+            "title": "Área",
             "type": "object",
-            "required": ["person", "column", "id", "nameHtml", "role", "email", "phone", "office"],
-            "properties": { "person": { "type": "string", "description": "slug de data/personnel/" }, "email": { "type": "string", "format": "email" } }
+            "required": [
+              "name",
+              "text"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "name": {
+                "title": "Nombre",
+                "type": "string"
+              },
+              "text": {
+                "title": "Texto",
+                "type": "string"
+              }
+            }
+          }
+        },
+        "innovationLogo": {
+          "title": "Logotipo de innovación",
+          "$ref": "#/definitions/image"
+        },
+        "innovationNote": {
+          "title": "Texto bajo el logotipo de innovación",
+          "type": "string"
+        },
+        "video": {
+          "title": "Vídeo de presentación (ventana emergente)",
+          "type": "object",
+          "required": [
+            "url",
+            "title",
+            "buttonLabel"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "url": {
+              "title": "Enlace para insertar el vídeo (embed)",
+              "type": "string",
+              "format": "uri"
+            },
+            "title": {
+              "title": "Título del vídeo (accesibilidad)",
+              "type": "string"
+            },
+            "buttonLabel": {
+              "title": "Texto del botón (accesibilidad)",
+              "type": "string"
+            }
           }
         }
       }
     },
-    "teachers": { "type": "object", "required": ["heading", "intro", "awardsIntro", "awards"], "properties": { "awards": { "type": "array", "items": { "type": "string" } } } },
+    "welcome": {
+      "title": "Carta de bienvenida",
+      "type": "object",
+      "required": [
+        "title",
+        "firstColumn",
+        "secondColumn",
+        "closing",
+        "signature"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "firstColumn": {
+          "title": "Primera columna",
+          "type": "array",
+          "items": {
+            "title": "Párrafo de la primera columna",
+            "type": "string"
+          }
+        },
+        "secondColumn": {
+          "title": "Segunda columna",
+          "type": "array",
+          "items": {
+            "title": "Párrafo de la segunda columna",
+            "type": "string"
+          }
+        },
+        "closing": {
+          "title": "Despedida",
+          "type": "string"
+        },
+        "signature": {
+          "title": "Firma",
+          "type": "string"
+        }
+      }
+    },
+    "management": {
+      "title": "Equipo directivo",
+      "type": "object",
+      "required": [
+        "title",
+        "members"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "members": {
+          "title": "Miembros",
+          "type": "array",
+          "items": {
+            "title": "Miembro",
+            "type": "object",
+            "required": [
+              "person",
+              "name",
+              "role",
+              "email",
+              "phone",
+              "office"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "person": {
+                "title": "Ficha de personal",
+                "description": "Identificador de la ficha en data/personnel/ (de ella salen la foto y el enlace).",
+                "type": "string",
+                "readOnly": true
+              },
+              "name": {
+                "title": "Nombre",
+                "description": "<br> marca el salto de línea.",
+                "type": "string"
+              },
+              "role": {
+                "title": "Cargo",
+                "type": "string"
+              },
+              "email": {
+                "title": "Correo",
+                "type": "string",
+                "format": "email"
+              },
+              "phone": {
+                "title": "Teléfono",
+                "type": "string"
+              },
+              "office": {
+                "title": "Despacho",
+                "type": "string"
+              }
+            }
+          }
+        }
+      }
+    },
+    "teachers": {
+      "title": "Profesores",
+      "type": "object",
+      "required": [
+        "title",
+        "intro",
+        "awardsIntro",
+        "awards"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "title": {
+          "title": "Título",
+          "type": "string"
+        },
+        "intro": {
+          "title": "Introducción",
+          "type": "string"
+        },
+        "awardsIntro": {
+          "title": "Texto antes de los premios",
+          "type": "string"
+        },
+        "awards": {
+          "title": "Premios y distinciones",
+          "type": "array",
+          "items": {
+            "title": "Premio",
+            "type": "string"
+          }
+        }
+      }
+    },
     "grids": {
+      "title": "Rejillas de personal",
+      "description": "Cada rejilla lista, por orden alfabético, las fichas de data/personnel/ cuya categoría está entre las indicadas.",
       "type": "array",
-      "description": "Rejillas de personal. Muestran a las personas cuya 'category' (o 'categories') está en 'tags', por orden alfabético.",
       "items": {
+        "title": "Rejilla",
         "type": "object",
-        "required": ["id", "label", "filterSlug", "tags", "container"],
+        "required": [
+          "title",
+          "categories"
+        ],
+        "additionalProperties": false,
         "properties": {
-          "tags": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
-          "container": { "type": "object", "required": ["type", "id"], "properties": { "type": { "enum": ["column", "wrapper"] } } }
+          "title": {
+            "title": "Título",
+            "type": "string"
+          },
+          "categories": {
+            "title": "Categorías incluidas",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            },
+            "readOnly": true
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "image": {
+      "type": "object",
+      "required": [
+        "src"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "src": {
+          "title": "Imagen",
+          "type": "string",
+          "pattern": "^/assets/"
+        },
+        "alt": {
+          "title": "Texto alternativo",
+          "type": "string"
         }
       }
     }

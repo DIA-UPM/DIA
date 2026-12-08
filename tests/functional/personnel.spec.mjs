@@ -55,10 +55,12 @@ test.describe('Personnel', () => {
 
   test('presentation page grids list the people of each category (from JSON)', async ({ page }) => {
     await page.goto('/el-departamento-de-inteligencia-artificial-presentacion/');
-    for (const g of dept.grids) {
-      const expected = people.filter((p) => [p.category, ...(p.categories || [])].some((c) => g.tags.includes(c))).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
-      const titles = await page.locator(`.eb-post-grid-${g.id} .ebpg-entry-title a`).allTextContents();
-      expect(titles.map((t) => t.trim()), g.label).toEqual(expected.map((p) => p.name));
+    // the grid design (block ids) lives in department.njk, in the same order as dept.grids
+    const gridIds = ['4a8k4qv', 'qi2484h', '8yekixq', 'p8f4m', 'of31zwj', 'n6lw1bg', 'b7dytkm'];
+    for (const [i, g] of dept.grids.entries()) {
+      const expected = people.filter((p) => [p.category, ...(p.categories || [])].some((c) => g.categories.includes(c))).sort((a, b) => a.name.localeCompare(b.name, 'es', { sensitivity: 'base' }));
+      const titles = await page.locator(`.eb-post-grid-${gridIds[i]} .ebpg-entry-title a`).allTextContents();
+      expect(titles.map((t) => t.trim()), g.title).toEqual(expected.map((p) => p.name));
     }
     // management team cards link to the profiles
     for (const m of dept.management.members) await expect(page.locator(`#equipo-directivo ~ * a[href="/personaldia/${m.person}/"], a[href="/personaldia/${m.person}/"]`).first()).toBeAttached();

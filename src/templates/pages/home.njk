@@ -1,13 +1,22 @@
 {% extends "layouts/base.njk" %}
-{#- Portada. Content: data/homepage.json (+ data/news for "Top Stories").
-    Block ids (id / column / style) select the original Essential Blocks CSS; see docs/content-guide in README. -#}
+{#- Portada. Contenido: data/homepage.json (+ data/news para «Top Stories»).
+    El JSON solo guarda textos, enlaces e imágenes. El diseño (identificadores de bloque que eligen
+    el CSS original de Essential Blocks, etiquetas, animaciones) vive en esta plantilla.
+    En las listas (tarjetas, contadores…) cada elemento toma el diseño de su posición; si se añaden
+    más elementos que identificadores, se reutilizan cíclicamente. -#}
 {% import "components/eb.njk" as eb %}
-{% macro cardRow(rowId, cards, opts={}) %}
-{% call eb.row(rowId, opts) %}
+{%- macro pick(ids, i) %}{{ ids[i % (ids | length)] }}{% endmacro -%}
+{#- Encabezado de texto (h2 por defecto) -#}
+{%- macro title(id, text, tag='h2') %}{{ eb.heading({ id: id, titleTag: tag, title: text }) }}{% endmacro -%}
+{#- Párrafo: bloque de encabezado con título vacío y el texto como subtítulo -#}
+{%- macro para(id, text, tag='p', anim=none, preset=none) %}{{ eb.heading({ id: id, anim: anim, preset: preset, titleTag: 'h2', title: '', subtitleTag: tag, subtitle: text }) }}{% endmacro -%}
+{#- Fila de tarjetas (infobox). design: { row, columns: [...], cards: [...], anim, anchor, pad: n.º mínimo de columnas } -#}
+{% macro cardRow(cards, d) %}
+{% call eb.row(d.row, { anchor: d.anchor }) %}
 {% for c in cards %}
-{% call eb.column(c.column) %}{{ eb.infobox(c) }}{% endcall %}
+{% call eb.column(pick(d.columns, loop.index0)) %}{{ eb.infobox({ id: pick(d.cards, loop.index0), anim: d.anim, url: c.url, image: c.image, title: c.title, description: c.description }) }}{% endcall %}
 {% endfor %}
-{% for col in opts.emptyColumns or [] %}{% call eb.column(col) %}{% endcall %}{% endfor %}
+{% if d.empty %}{% for i in range(cards | length, d.pad) %}{% call eb.column(d.empty) %}{% endcall %}{% endfor %}{% endif %}
 {% endcall %}
 {% endmacro %}
 {% block content %}
@@ -20,21 +29,22 @@
 </header>
 <div class="entry-content clear">
 
-{#- ================================================================ hero -#}
+{#- ================================================================ cabecera -#}
 {% call eb.wrapper('ao9s7kp', { center: 'inner' }) %}
 {% call eb.row('jurwh8u') %}
-{% call eb.column('zocmpao') %}{{ eb.heading(h.hero.kicker) }}{{ eb.heading(h.hero.title) }}{% endcall %}
-{% call eb.column('0dzqqqy') %}{{ eb.image(h.hero.image) }}{% endcall %}
-{% call eb.column('1595hug') %}{{ eb.heading(h.hero.claim) }}{{ eb.heading(h.hero.claimText) }}{{ eb.image(h.hero.logo) }}{% endcall %}
+{% call eb.column('zocmpao') %}{{ title('ptwchyu', h.hero.kicker) }}{{ title('haqt3kp', h.hero.title) }}{% endcall %}
+{% call eb.column('0dzqqqy') %}{{ eb.image({ id: 'fm836dk', src: h.hero.image.src, alt: h.hero.image.alt }) }}{% endcall %}
+{% call eb.column('1595hug') %}{{ title('su69xq8', h.hero.claim) }}{{ title('8jmz39e', h.hero.claimText) }}{{ eb.image({ id: 'ppur0p4', src: h.hero.logo.src, alt: h.hero.logo.alt, link: h.hero.logo.link }) }}{% endcall %}
 {% endcall %}
 {% endcall %}
 
 {#- ================================================================ referente nacional e internacional (contadores) -#}
+{% set statDesign = { columns: ['irct77j', 'eg26tt0', 'b1mmwig'], counters: ['qo43u90', 'mwhgti2', 'wq16nd5'], notes: ['hvdn7gt', '5vsqzp0', 'rsd060r'] } %}
 {% call eb.wrapper('g5u0gn9', { center: 'outer' }) %}
-{% call eb.row('xv5269m') %}{% call eb.column('rddsy4g') %}{{ eb.heading(h.reference.heading) }}{% endcall %}{% endcall %}
+{% call eb.row('xv5269m') %}{% call eb.column('rddsy4g') %}{{ eb.heading({ id: 'ap8s6rv', titleTag: 'h2', title: h.reference.title, subtitleTag: 'p', subtitle: h.reference.text }) }}{% endcall %}{% endcall %}
 {% call eb.row('xy4puiw') %}
 {% for s in h.reference.stats %}
-{% call eb.column(s.column) %}{{ eb.counter(s.counter) }}{{ eb.heading(s.note) }}{% endcall %}
+{% call eb.column(pick(statDesign.columns, loop.index0)) %}{{ eb.counter({ id: pick(statDesign.counters, loop.index0), anim: 'fadeIn', value: s.value, separator: '.', showSeparator: true, title: s.label }) }}{{ para(pick(statDesign.notes, loop.index0), s.text) }}{% endcall %}
 {% endfor %}
 {% endcall %}
 {% endcall %}
@@ -44,44 +54,47 @@
 {% call eb.wrapper('m73mz2s', { align: '', center: 'inner' }) %}{% endcall %}
 {% call eb.wrapper('fwpll66', { center: 'outer' }) %}
 {% call eb.row('c3keojq') %}
-{% call eb.column('tugi4pg') %}{{ eb.heading(h.research.heading) }}{% endcall %}
+{% call eb.column('tugi4pg') %}{{ title('eti9iqo', h.research.title, 'h5') }}{% endcall %}
 {% call eb.column('g0v9hiz') %}{% endcall %}
 {% endcall %}
 {% endcall %}
 {% call eb.wrapper('3zfxl24', { center: 'inner' }) %}{% endcall %}
 {% endcall %}
 
+{# Los cinco primeros grupos van en la primera fila; el resto, en la segunda (completada hasta 5 columnas). -#}
 {% call eb.wrapper('jex6v4w', { center: 'inner', anchor: 'bloque_infobox_investigacion' }) %}
-{{ eb.heading(h.research.intro) }}
-{{ cardRow('w9ojcij', h.research.rows[0], { anchor: 'grupos-de-investigacion-fina-uno' }) }}
-{{ cardRow('v670q', h.research.rows[1], { anchor: 'grupos-de-investigacion-fina-dos', emptyColumns: h.research.emptyColumns }) }}
+{{ para('25qox4o', h.research.intro, 'h2', 'fadeInLeft', 'preset-0') }}
+{{ cardRow(h.research.groups.slice(0, 5), { row: 'w9ojcij', anchor: 'grupos-de-investigacion-fina-uno', anim: 'zoomIn', columns: ['ha410x2', 'xpw7028', '4nda9gq', 'w664afe', 'hvlwgsm'], cards: ['7hunqcg', 'iaxdqeb', 'v6rlpu3', '1d8j5v3', 'ylkp43c'] }) }}
+{{ cardRow(h.research.groups.slice(5), { row: 'v670q', anchor: 'grupos-de-investigacion-fina-dos', anim: 'zoomIn', columns: ['adty7', 'l7nqp', 'al70m', 'eazvt'], cards: ['ps6w44c', 'ad7vzkz', 'rdbqndj', '3i04g'], empty: '9rn8j', pad: 5 }) }}
 {% endcall %}
 
 {#- ================================================================ oferta académica -#}
 {% call eb.wrapper('l4n9o3h', { center: 'outer', anchor: 'oferta-academica' }) %}
 {% call eb.row('g8jkfc5') %}
 {% call eb.column('qvz5yfq') %}
-{{ eb.heading(h.education.heading) }}
-<div class="wp-block-essential-blocks-advanced-tabs alignwide  root-eb-advanced-tabs-zhaw2n2"><div class="eb-parent-wrapper eb-parent-eb-advanced-tabs-zhaw2n2 "><div class="eb-advanced-tabs-zhaw2n2 eb-advanced-tabs-wrapper horizontal" data-min-height="true"><div class="eb-tabs-nav"><ul class="tabTitles" data-tabs-ul-id="eb-advanced-tabs-zhaw2n2" role="tablist">{% for t in h.education.tabs %}<li data-title-tab-id="{{ t.tabId }}" class="{{ 'active' if loop.first else 'inactive' }}" role="tab" tabindex="0" aria-selected="{{ 'true' if loop.first else 'false' }}"><h6 class="tab-title-text">{{ t.title }}</h6></li>{% endfor %}</ul></div><div class="eb-tabs-contents">
+{{ eb.heading({ id: '069ksky', titleTag: 'h2', title: h.education.title, subtitleTag: 'p', subtitle: h.education.intro }) }}
+{% set tabLists = ['98t72c0', '2hfppkl'] %}
+<div class="wp-block-essential-blocks-advanced-tabs alignwide  root-eb-advanced-tabs-zhaw2n2"><div class="eb-parent-wrapper eb-parent-eb-advanced-tabs-zhaw2n2 "><div class="eb-advanced-tabs-zhaw2n2 eb-advanced-tabs-wrapper horizontal" data-min-height="true"><div class="eb-tabs-nav"><ul class="tabTitles" data-tabs-ul-id="eb-advanced-tabs-zhaw2n2" role="tablist">{% for t in h.education.tabs %}<li data-title-tab-id="{{ loop.index }}" class="{{ 'active' if loop.first else 'inactive' }}" role="tab" tabindex="0" aria-selected="{{ 'true' if loop.first else 'false' }}"><h6 class="tab-title-text">{{ t.title }}</h6></li>{% endfor %}</ul></div><div class="eb-tabs-contents">
 {% for t in h.education.tabs %}
-<div class="eb-tab-wrapper {{ 'active' if loop.first else 'inactive' }}" data-tab-id="{{ t.tabId }}" data-tab-parent-id="eb-advanced-tabs-zhaw2n2" role="tabpanel"><div class="eb-tab-inner">
-{{ eb.featureList(t.list) }}
+<div class="eb-tab-wrapper {{ 'active' if loop.first else 'inactive' }}" data-tab-id="{{ loop.index }}" data-tab-parent-id="eb-advanced-tabs-zhaw2n2" role="tabpanel"><div class="eb-tab-inner">
+{{ eb.featureList({ id: pick(tabLists, loop.index0), icon: 'fas fa-graduation-cap', iconColor: 'var(--eb-global-button-text-color)', items: t.programs }) }}
 </div></div>
 {% endfor %}
 </div></div></div></div>
-{{ eb.heading(h.education.officialIntro) }}
+{{ para('asox4n5', h.education.officialText) }}
 {% endcall %}
 {% endcall %}
 {% endcall %}
 
-{% call eb.wrapper('icf1wez', { center: 'outer' }) %}{{ cardRow('ie8tx1s', h.education.officialPrograms) }}{% endcall %}
-{% call eb.wrapper('kpnux6r', { center: 'outer' }) %}{% call eb.row('cd12j59') %}{% call eb.column('qdalaz2') %}{{ eb.heading(h.education.ownIntro) }}{% endcall %}{% endcall %}{% endcall %}
-{% call eb.wrapper('58xfxbq', { center: 'outer' }) %}{{ cardRow('4y0ocj0', h.education.ownPrograms) }}{% endcall %}
+{% call eb.wrapper('icf1wez', { center: 'outer' }) %}{{ cardRow(h.education.officialPrograms, { row: 'ie8tx1s', columns: ['57k23ah', 'nuu0nnf'], cards: ['yfdg9am', '5epu67m'] }) }}{% endcall %}
+{% call eb.wrapper('kpnux6r', { center: 'outer' }) %}{% call eb.row('cd12j59') %}{% call eb.column('qdalaz2') %}{{ para('yf8nuc2', h.education.ownText) }}{% endcall %}{% endcall %}{% endcall %}
+{% call eb.wrapper('58xfxbq', { center: 'outer' }) %}{{ cardRow(h.education.ownPrograms, { row: '4y0ocj0', columns: ['zemmcax', 'qassnjp'], cards: ['ze2e9wx', '7269rts'] }) }}{% endcall %}
 
+{% set expertColumns = ['p9iesyd', 'xqt9c39', 'yk57f8b'] %}
 {% call eb.wrapper('cnse5ql', { center: 'outer' }) %}
 {% call eb.row('nqky1ee') %}
 {% for e in h.education.expertCourses %}
-{% call eb.column(e.column) %}
+{% call eb.column(pick(expertColumns, loop.index0)) %}
 <div class="experto-card">
 <a href="{{ e.url }}">
 <div class="experto-image" style="background-image: url('{{ e.image }}');"></div>
@@ -91,22 +104,22 @@
 {% endcall %}
 {% endfor %}
 {% endcall %}
-{% call eb.row('xhqd2br') %}{% call eb.column('4afpycs') %}{{ eb.heading(h.education.coursesIntro) }}{% endcall %}{% endcall %}
-{{ cardRow('oai7mf9', h.education.courses) }}
+{% call eb.row('xhqd2br') %}{% call eb.column('4afpycs') %}{{ para('zqcs1aa', h.education.coursesText) }}{% endcall %}{% endcall %}
+{{ cardRow(h.education.courses, { row: 'oai7mf9', columns: ['b3r0kyp', '1gn17cq'], cards: ['6rcn9g7', '24nwcmd'] }) }}
 {% endcall %}
 
-{#- ================================================================ top stories (all listed news, 4 per page) -#}
+{#- ================================================================ top stories (todas las noticias listadas, N por página) -#}
 {% call eb.wrapper('8f234pd', { center: 'outer' }) %}
 {% call eb.wrapper('f5vxduj', { center: 'inner' }) %}
 {% call eb.row('uo3dg0p') %}
-{% call eb.column('51jjmg7') %}{{ eb.heading(h.topStories.heading) }}{% endcall %}
+{% call eb.column('51jjmg7') %}{{ title('e3mdc0b', h.topStories.title) }}{% endcall %}
 {% call eb.column('eb6vct8') %}{% endcall %}
 {% endcall %}
 {% endcall %}
 {% endcall %}
 
 {% call eb.wrapper('wo2t387', { center: 'inner' }) %}
-{{ eb.heading(h.topStories.intro) }}
+{{ para('chg0qla', h.topStories.intro, 'h2', 'fadeInLeft', 'preset-0') }}
 {% set perPage = h.topStories.perPage %}
 {% set pages = (topStories.length / perPage) | round(0, 'ceil') %}
 <div class="root-eb-post-grid-eim7gc5 wp-block-essential-blocks-post-grid">

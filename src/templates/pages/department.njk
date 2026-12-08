@@ -1,18 +1,23 @@
 {% extends "layouts/base.njk" %}
 {#- /el-departamento-de-inteligencia-artificial-presentacion/
-    Content: data/department.json. The staff grids are generated from data/personnel/*.json:
-    each grid lists the people whose "category" (or "categories") is one of the grid "tags",
-    ordered alphabetically by name, like the original site. -#}
+    Contenido: data/department.json (solo textos, enlaces e imágenes; el diseño —identificadores
+    de bloque de Essential Blocks, etiquetas, colores— está en esta plantilla).
+    Las rejillas de personal salen de data/personnel/*.json: cada una lista, por orden alfabético
+    como en el sitio original, las personas cuya "category" (o "categories") está en sus "categories". -#}
 {% import "components/eb.njk" as eb %}
-{% macro numbered(n, t) %}{{ eb.button({ id: n.number.id, label: n.number.label, url: '', newTab: false }) }}{{ eb.heading(n.text) }}{% endmacro %}
-{% macro staffGrid(g) %}
-{% set people = peopleFor(g.tags) %}
-<div class="root-eb-post-grid-{{ g.id }} wp-block-essential-blocks-post-grid">
-<div class="eb-parent-wrapper eb-parent-eb-post-grid-{{ g.id }} ">
-<div class="eb-post-grid-{{ g.id }} style-3 eb-post-grid-wrapper" data-id="eb-post-grid-{{ g.id }}">
+{%- macro pick(ids, i) %}{{ ids[i % (ids | length)] }}{% endmacro -%}
+{#- Área del ecosistema (n.º 01/02/03 + nombre + texto). ids: [botón del número, encabezado] -#}
+{% macro area(a, n, ids) %}{{ eb.button({ id: ids[0], label: ('0' + n) if n < 10 else n, url: '', newTab: false }) }}{{ eb.heading({ id: ids[1], titleTag: 'h2', title: '<strong>' + a.name + '</strong>', subtitleTag: 'p', subtitle: a.text }) }}{% endmacro %}
+{% macro areaLabel(a, id) %}{{ eb.heading({ id: id, titleTag: 'h2', title: '<strong>' + a.name + '</strong>', subtitleTag: 'p', subtitle: '' }) }}{% endmacro %}
+{#- Rejilla de personal. g: { title, categories } (JSON); gd: { id, filterSlug } (diseño) -#}
+{% macro staffGrid(g, gd) %}
+{% set people = peopleFor(g.categories) %}
+<div class="root-eb-post-grid-{{ gd.id }} wp-block-essential-blocks-post-grid">
+<div class="eb-parent-wrapper eb-parent-eb-post-grid-{{ gd.id }} ">
+<div class="eb-post-grid-{{ gd.id }} style-3 eb-post-grid-wrapper" data-id="eb-post-grid-{{ gd.id }}">
 <div class="eb-post-grid-category-filter" data-ebpgtaxonomy="post_tag">
 <ul class="ebpg-category-filter-list">
-<li class="ebpg-category-filter-list-item " data-ebpgcategory="{{ g.filterSlug }}">{{ g.label }}</li></ul>
+<li class="ebpg-category-filter-list-item " data-ebpgcategory="{{ gd.filterSlug }}">{{ g.title }}</li></ul>
 </div>
 {% if people.length %}
 <div class="eb-post-grid-posts-wrapper">{% for p in people %}{% set img = p.gridImage or p.thumbnail %}<article class="ebpg-grid-post ebpg-post-grid-column"><div class="ebpg-grid-post-holder"><div class="ebpg-entry-wrapper"><div class="ebpg-entry-media">
@@ -36,7 +41,18 @@ No Posts Found</p>
 {% endmacro %}
 {% block content %}
 {% set d = dept %}
-{% set e = d.ecosystem %}
+{% set e = d.ecosystem -%}
+{#- Diseño de las rejillas de personal, por posición (data/department.json → grids). -#}
+{%- set gridDesign = [
+  { id: '4a8k4qv', filterSlug: 'catedraticos', container: { type: 'column', id: 'fbrtcvt' } },
+  { id: 'qi2484h', filterSlug: 'profesor-titular', container: { type: 'wrapper', id: 'bzuyk61', align: 'alignfull', anchor: 'profesores_titulares', center: 'outer' } },
+  { id: '8yekixq', filterSlug: 'profesor-contratado-doctor', container: { type: 'wrapper', id: 'stpbx', align: 'alignwide', center: 'outer' } },
+  { id: 'p8f4m', filterSlug: 'profesores-permanentes-laborales', container: { type: 'wrapper', id: 'ndw7vjq', align: 'alignwide', center: 'outer' } },
+  { id: 'of31zwj', filterSlug: 'profesores-ayudantes', container: { type: 'wrapper', id: 'caaadbm', align: 'alignwide', center: 'inner' } },
+  { id: 'n6lw1bg', filterSlug: 'investigadores', container: { type: 'wrapper', id: '0g688fc', align: 'alignfull', anchor: 'Investigadores', center: 'inner' } },
+  { id: 'b7dytkm', filterSlug: 'personal-tecnico-de-gestion-y-de-administracion-y-servicios', container: { type: 'wrapper', id: 'uqgaiee', align: 'alignfull', anchor: 'PTGAS', center: 'inner' } }
+] -%}
+{%- set popupId = '88t7y' %}
 <div id="primary" class="content-area primary">
 <main id="main" class="site-main">
 <article class="page type-page status-publish ast-article-single">
@@ -45,25 +61,25 @@ No Posts Found</p>
 <div class="entry-content clear">
 
 {#- ================================================================ ecosistema del DIA -#}
-{% call eb.wrapper('jfo7239', { center: 'outer', anchor: 'contenedor_portada_presentacion', data: { 'video-bg-mp4': e.backgroundVideo.mp4, 'video-bg-poster': e.backgroundVideo.poster, 'video-bg-overlay': e.backgroundVideo.overlay } }) %}
-{{ eb.heading(e.heading) }}
-{{ eb.heading(e.labels[0]) }}
-{{ eb.image(e.diagram) }}
-{{ eb.heading(e.labels[1]) }}
-{{ eb.heading(e.labels[2]) }}
-{{ numbered(e.research) }}
+{% call eb.wrapper('jfo7239', { center: 'outer', anchor: 'contenedor_portada_presentacion', data: { 'video-bg-mp4': e.backgroundVideo.video, 'video-bg-poster': e.backgroundVideo.poster, 'video-bg-overlay': 'rgba(6, 26, 65, 0.56)' } }) %}
+{{ eb.heading({ id: '3gmfy', titleTag: 'h2', title: e.title, subtitleTag: 'p', subtitle: e.subtitle }) }}
+{{ areaLabel(e.areas[0], 'uxiua') }}
+{{ eb.image({ id: 'kn3hg', src: e.diagram.src, alt: e.diagram.alt }) }}
+{{ areaLabel(e.areas[1], 'mqgcs') }}
+{{ areaLabel(e.areas[2], '4s2kl') }}
+{{ area(e.areas[0], 1, ['o1nse', 'bo8xn']) }}
 {% call eb.row('4k418', { align: '' }) %}
-{% call eb.column('dris2') %}{{ numbered(e.education) }}{% endcall %}
+{% call eb.column('dris2') %}{{ area(e.areas[1], 2, ['42hwv', 'p04ka']) }}{% endcall %}
 {% call eb.column('qqdab') %}
-{{ eb.image(e.diagramMobile) }}
-{{ numbered(e.innovation) }}
-{{ eb.image(e.innovationLogo) }}
-{{ eb.heading(e.innovationNote) }}
-<div class="wp-block-essential-blocks-popup  root-eb-popup-{{ e.video.popupId }}"><div class="eb-parent-wrapper"><div id="eb-popup-{{ e.video.popupId }}" class="eb-popup-container eb-popup-{{ e.video.popupId }}" data-block-id="eb-popup-{{ e.video.popupId }}" data-popup-type="btn_click" data-close-btn="true" data-esc-btn="false" data-click-exit="false"><div class="eb-popup-btn-wrapper eb-parent-eb-popup-{{ e.video.popupId }} "><div class="eb-popup-button alignment-center"><a class="eb-popup-button-anchor" role="button" tabindex="0" aria-label="{{ e.video.buttonLabel }}"><i class="fas fa-play" aria-hidden="true"></i></a></div></div><div class="eb-popup-overlay"></div><div class="modal-main-wrap" role="dialog" aria-modal="true" aria-label="{{ e.video.title }}"><div class="eb-modal-container eb_popup_middle_center"><div class="eb-popup-content"><div class="eb-popup-close-icon" role="button" tabindex="0" aria-label="Cerrar">X</div>
-<iframe width="560" height="315" data-src="{{ e.video.embedUrl }}" title="{{ e.video.title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
+{{ eb.image({ id: 'bzt3a', src: e.diagram.src, alt: e.diagram.alt }) }}
+{{ area(e.areas[2], 3, ['fag3a', '5g8rx']) }}
+{{ eb.image({ id: '7zy3s', src: e.innovationLogo.src, alt: e.innovationLogo.alt }) }}
+{{ eb.heading({ id: 'gj97s', titleTag: 'h2', title: '', subtitleTag: 'p', subtitle: e.innovationNote }) }}
+<div class="wp-block-essential-blocks-popup  root-eb-popup-{{ popupId }}"><div class="eb-parent-wrapper"><div id="eb-popup-{{ popupId }}" class="eb-popup-container eb-popup-{{ popupId }}" data-block-id="eb-popup-{{ popupId }}" data-popup-type="btn_click" data-close-btn="true" data-esc-btn="false" data-click-exit="false"><div class="eb-popup-btn-wrapper eb-parent-eb-popup-{{ popupId }} "><div class="eb-popup-button alignment-center"><a class="eb-popup-button-anchor" role="button" tabindex="0" aria-label="{{ e.video.buttonLabel }}"><i class="fas fa-play" aria-hidden="true"></i></a></div></div><div class="eb-popup-overlay"></div><div class="modal-main-wrap" role="dialog" aria-modal="true" aria-label="{{ e.video.title }}"><div class="eb-modal-container eb_popup_middle_center"><div class="eb-popup-content"><div class="eb-popup-close-icon" role="button" tabindex="0" aria-label="Cerrar">X</div>
+<iframe width="560" height="315" data-src="{{ e.video.url }}" title="{{ e.video.title }}" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen=""></iframe>
 </div></div></div></div></div></div>
 {% endcall %}
-{% call eb.column('9g00j') %}{{ numbered(e.researchMobile) }}{% endcall %}
+{% call eb.column('9g00j') %}{{ area(e.areas[0], 1, ['a9cs9', 'ls4hq']) }}{% endcall %}
 {% endcall %}
 {% endcall %}
 
@@ -73,25 +89,30 @@ No Posts Found</p>
 {% call eb.column('3yybyxk') %}
 <h1 class="wp-block-heading has-text-color" style="color:#ffffff;padding-top:52px;padding-bottom:52px;font-size:52px;font-style:normal;font-weight:600">{{ d.welcome.title }}</h1>
 {% endcall %}
-{% call eb.column('wjeeh45') %}{{ eb.heading(d.welcome.columns[0]) }}{% endcall %}
-{% call eb.column('4vlj2qr') %}{{ eb.heading(d.welcome.columns[1]) }}{% endcall %}
+{# Carta en dos columnas: párrafos separados por una línea en blanco; los <br> iniciales y finales son espaciado del diseño. -#}
+{%- set col1 = '<br>' + (d.welcome.firstColumn | join('<br><br>')) + '<br><br><br><br>' -%}
+{%- set col2 = '<br><br>' + (d.welcome.secondColumn | join('<br><br>')) + '<br><br>' + d.welcome.closing + '<br><strong>' + d.welcome.signature + '</strong><br><br>' -%}
+{% call eb.column('wjeeh45') %}{{ eb.heading({ id: 'hm37kg9', titleTag: 'p', title: col1 }) }}{% endcall %}
+{% call eb.column('4vlj2qr') %}{{ eb.heading({ id: 'fvxynmm', titleTag: 'p', title: col2 }) }}{% endcall %}
 {% endcall %}
 {% endcall %}
 
 {#- ================================================================ equipo directivo -#}
 {% call eb.wrapper('fwpll66', { center: 'outer', anchor: 'equipo-directivo' }) %}
 {% call eb.row('c3keojq') %}
-{% call eb.column('tugi4pg') %}{{ eb.heading(d.management.heading) }}{% endcall %}
+{% call eb.column('tugi4pg') %}{{ eb.heading({ id: 'eti9iqo', titleTag: 'h2', title: d.management.title }) }}{% endcall %}
 {% call eb.column('0uuvp9b') %}{% endcall %}
 {% endcall %}
 {% endcall %}
 {% call eb.wrapper('tflhd3i', { center: 'inner' }) %}{% endcall %}
 {% call eb.wrapper('4x582v7', { center: 'inner' }) %}
 {% call eb.row('fb2ii95') %}
+{% set memberDesign = { columns: ['0hvhglk', 'vo2fzb7', 'f9tc6vt'], cards: ['8pt3cru', '54sy9tt', '9mrsmxx'] } -%}
 {% for m in d.management.members %}
 {% set p = personnel[m.person] %}
-{% call eb.column(m.column) %}
-<div class="wp-block-essential-blocks-team-member  root-eb-team-member-{{ m.id }}"><div class="eb-parent-wrapper eb-parent-eb-team-member-{{ m.id }} "><div class="eb-team-member-{{ m.id }} eb-team-wrapper preset1  "><div class="eb-team-inner"><div class="eb-team-member-image"><a href="/personaldia/{{ m.person }}/" target="_blank" rel="noopener"><img decoding="async" class="eb-team-member-avatar" src="{{ p.image }}" alt="{{ p.name }}"></a></div><div class="eb-team-member-contents"><div class="eb-team-member-texts"><h3 class="eb-team-member-name">{{ m.nameHtml | safe }} </h3><h4 class="eb-team-member-job-title">{{ m.role }}</h4><p class="eb-team-member-description"><a href="mailto:{{ m.email }}" target="_blank" rel="noreferrer noopener">{{ m.email }}</a><br>{{ m.phone }}<br>Despacho: {{ m.office }}</p></div></div></div></div></div></div>
+{%- set mid = pick(memberDesign.cards, loop.index0) %}
+{% call eb.column(pick(memberDesign.columns, loop.index0)) %}
+<div class="wp-block-essential-blocks-team-member  root-eb-team-member-{{ mid }}"><div class="eb-parent-wrapper eb-parent-eb-team-member-{{ mid }} "><div class="eb-team-member-{{ mid }} eb-team-wrapper preset1  "><div class="eb-team-inner"><div class="eb-team-member-image"><a href="/personaldia/{{ m.person }}/" target="_blank" rel="noopener"><img decoding="async" class="eb-team-member-avatar" src="{{ p.image }}" alt="{{ p.name }}"></a></div><div class="eb-team-member-contents"><div class="eb-team-member-texts"><h3 class="eb-team-member-name">{{ m.name | safe }} </h3><h4 class="eb-team-member-job-title">{{ m.role }}</h4><p class="eb-team-member-description"><a href="mailto:{{ m.email }}" target="_blank" rel="noreferrer noopener">{{ m.email }}</a><br>{{ m.phone }}<br>Despacho: {{ m.office }}</p></div></div></div></div></div></div>
 {% endcall %}
 {% endfor %}
 {% endcall %}
@@ -100,12 +121,12 @@ No Posts Found</p>
 {#- ================================================================ profesores -#}
 {% call eb.wrapper('rxgnzjm', { center: 'outer', anchor: 'profesores' }) %}
 {% call eb.row('p9uwn3q') %}
-{% call eb.column('haogeo3') %}{{ eb.heading(d.teachers.heading) }}{% endcall %}
+{% call eb.column('haogeo3') %}{{ eb.heading({ id: 'jt1qo1m', titleTag: 'h2', title: d.teachers.title }) }}{% endcall %}
 {% call eb.column('nv716nn') %}{% endcall %}
 {% endcall %}
 {% endcall %}
 {% call eb.wrapper('k40mnne', { center: 'inner' }) %}{% endcall %}
-{% call eb.wrapper('bnv8eq7', { center: 'outer' }) %}{{ eb.heading(d.teachers.intro) }}{% endcall %}
+{% call eb.wrapper('bnv8eq7', { center: 'outer' }) %}{{ eb.heading({ id: 'ip7sr34', titleTag: 'h2', title: '', subtitleTag: 'p', subtitle: d.teachers.intro }) }}{% endcall %}
 
 {% call eb.row('bwjiv1j') %}
 {% call eb.column('6bsg4x9') %}
@@ -114,12 +135,12 @@ No Posts Found</p>
 {% for a in d.teachers.awards %}<li style="font-size:18px">{{ a | safe }}<br></li>
 {% endfor %}</ul>
 {% endcall %}
-{% for g in d.grids %}{% if g.container.type == 'column' %}{% call eb.column(g.container.id) %}{{ staffGrid(g) }}{% endcall %}{% endif %}{% endfor %}
+{% for g in d.grids %}{% set gd = gridDesign[loop.index0] or gridDesign | last %}{% if gd.container.type == 'column' %}{% call eb.column(gd.container.id) %}{{ staffGrid(g, gd) }}{% endcall %}{% endif %}{% endfor %}
 {% endcall %}
 
 {#- ================================================================ rejillas de personal por colectivo -#}
-{% for g in d.grids %}{% if g.container.type == 'wrapper' %}
-{% call eb.wrapper(g.container.id, { align: g.container.align, anchor: g.container.anchor, center: g.container.center }) %}{{ staffGrid(g) }}{% endcall %}
+{% for g in d.grids %}{% set gd = gridDesign[loop.index0] or gridDesign | last %}{% if gd.container.type == 'wrapper' %}
+{% call eb.wrapper(gd.container.id, { align: gd.container.align, anchor: gd.container.anchor, center: gd.container.center }) %}{{ staffGrid(g, gd) }}{% endcall %}
 {% endif %}{% endfor %}
 
 </div>

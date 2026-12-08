@@ -1,33 +1,72 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "Datos globales del sitio (data/site.json)",
+  "description": "Nombre, logotipos, buscador y pie de página comunes a todas las páginas. Los campos marcados como técnicos (readOnly) no deberían cambiarse desde el gestor.",
   "type": "object",
   "required": ["name", "url", "lang", "favicon", "logo", "seo", "footer", "search"],
   "properties": {
-    "name": { "type": "string", "minLength": 1 },
-    "url": { "type": "string", "format": "uri", "pattern": "/$" },
-    "lang": { "type": "string" },
-    "favicon": { "type": "string", "pattern": "^/assets/" },
+    "name": { "title": "Nombre del sitio", "type": "string", "minLength": 1 },
+    "description": { "title": "Descripción del sitio", "type": "string" },
+    "url": { "title": "Dirección pública del sitio", "type": "string", "format": "uri", "pattern": "/$", "readOnly": true },
+    "lang": { "title": "Idioma", "type": "string", "readOnly": true },
+    "favicon": { "title": "Icono del sitio", "type": "string", "pattern": "^/assets/" },
+    "navigationLabel": { "title": "Nombre del menú (accesibilidad)", "type": "string" },
     "logo": {
+      "title": "Logotipo (cabecera transparente)",
       "type": "object",
       "required": ["src", "width", "height", "sticky"],
-      "properties": { "src": { "type": "string", "pattern": "^/assets/" }, "width": { "type": "integer" }, "height": { "type": "integer" } }
+      "properties": {
+        "src": { "title": "Imagen", "type": "string", "pattern": "^/assets/" },
+        "alt": { "title": "Texto alternativo", "type": "string" },
+        "width": { "type": "integer", "readOnly": true }, "height": { "type": "integer", "readOnly": true },
+        "srcset": { "type": "string", "readOnly": true }, "sizes": { "type": "string", "readOnly": true },
+        "sticky": { "title": "Logotipo de la cabecera fija", "type": "object", "readOnly": true }
+      }
+    },
+    "logoOpaqueHeader": {
+      "title": "Logotipo (cabecera opaca)",
+      "description": "Logotipo de las páginas cuya cabecera no es transparente (archivos, 404…), como en el sitio original.",
+      "type": "object",
+      "properties": {
+        "src": { "title": "Imagen", "type": "string", "pattern": "^/assets/" },
+        "alt": { "title": "Texto alternativo", "type": "string" },
+        "width": { "type": "integer", "readOnly": true }, "height": { "type": "integer", "readOnly": true }
+      }
+    },
+    "preloadFonts": { "title": "Fuentes precargadas", "type": "array", "readOnly": true },
+    "seo": { "title": "SEO", "type": "object", "readOnly": true },
+    "search": {
+      "title": "Buscador",
+      "type": "object",
+      "properties": {
+        "label": { "title": "Texto del botón", "type": "string" },
+        "placeholder": { "title": "Texto de ejemplo", "type": "string" },
+        "noResults": { "title": "Mensaje sin resultados", "type": "string" }
+      }
     },
     "footer": {
+      "title": "Pie de página",
       "type": "object",
       "required": ["address", "linkColumns", "map", "copyright", "legal"],
       "properties": {
-        "address": { "type": "array", "items": { "type": "string" }, "minItems": 1 },
+        "address": { "title": "Dirección", "description": "La primera línea sale en negrita.", "type": "array", "items": { "title": "Línea de la dirección", "type": "string" }, "minItems": 1 },
         "linkColumns": {
+          "title": "Columnas de enlaces",
           "type": "array",
           "items": {
+            "title": "Columna",
             "type": "object",
             "required": ["title", "links"],
-            "properties": { "links": { "type": "array", "items": { "type": "object", "required": ["label", "url"], "properties": { "url": { "type": "string", "format": "uri" } } } } }
+            "additionalProperties": false,
+            "properties": {
+              "title": { "title": "Título", "type": "string" },
+              "links": { "title": "Enlaces", "type": "array", "items": { "title": "Enlace", "type": "object", "required": ["label", "url"], "additionalProperties": false, "properties": { "label": { "title": "Texto", "type": "string" }, "url": { "title": "Dirección", "type": "string", "format": "uri" } } } }
+            }
           }
         },
-        "map": { "type": "object", "required": ["embedUrl"], "properties": { "embedUrl": { "type": "string", "format": "uri" } } },
-        "legal": { "type": "object", "required": ["label", "url"], "properties": { "url": { "type": "string", "format": "uri" } } }
+        "map": { "title": "Mapa", "type": "object", "required": ["embedUrl"], "properties": { "title": { "title": "Título del mapa (accesibilidad)", "type": "string" }, "embedUrl": { "title": "Enlace para insertar el mapa (embed)", "type": "string", "format": "uri" } } },
+        "copyright": { "title": "Copyright", "type": "object", "properties": { "text": { "title": "Texto", "description": "{year} se sustituye por el año actual.", "type": "string" }, "creditLabel": { "title": "Texto del crédito", "type": "string" }, "creditUrl": { "title": "Enlace del crédito", "type": "string", "format": "uri" } } },
+        "legal": { "title": "Aviso legal", "type": "object", "required": ["label", "url"], "properties": { "label": { "title": "Texto", "type": "string" }, "url": { "title": "Enlace", "type": "string", "format": "uri" } } }
       }
     }
   }

@@ -8,7 +8,7 @@ test.describe('Homepage', () => {
     await page.goto('/');
     await scrollThrough(page); // several blocks have entrance animations
     await expect(page.locator('h1')).toHaveCount(1);
-    await expect(page.getByRole('heading', { name: home.reference.heading.title })).toBeVisible();
+    await expect(page.getByRole('heading', { name: home.reference.title })).toBeVisible();
     for (const id of ['grupos_de_investigacion', 'bloque_infobox_investigacion', 'oferta-academica']) await expect(page.locator(`#${id}`)).toBeAttached();
     await expect(page.locator('.eb-post-grid-eim7gc5')).toBeVisible();
   });
@@ -16,7 +16,7 @@ test.describe('Homepage', () => {
   test('research group cards come from homepage.json', async ({ page }) => {
     await page.goto('/');
     const cards = page.locator('#bloque_infobox_investigacion .eb-infobox-wrapper');
-    const expected = home.research.rows.flat();
+    const expected = home.research.groups;
     await expect(cards).toHaveCount(expected.length);
     for (const c of expected) await expect(page.locator(`#bloque_infobox_investigacion a[href="${c.url}"]`)).toHaveCount(1);
   });
@@ -28,11 +28,11 @@ test.describe('Homepage', () => {
     await first.scrollIntoViewIfNeeded();
     // while animating, the value is below the target at some point…
     const early = Number(await first.textContent());
-    expect(early).toBeLessThanOrEqual(home.reference.stats[0].counter.value);
+    expect(early).toBeLessThanOrEqual(home.reference.stats[0].value);
     // …and it ends on the target
     for (let i = 0; i < home.reference.stats.length; i++) {
       await counters.nth(i).scrollIntoViewIfNeeded();
-      await expect(counters.nth(i)).toHaveText(String(home.reference.stats[i].counter.value), { timeout: 5000 });
+      await expect(counters.nth(i)).toHaveText(String(home.reference.stats[i].value), { timeout: 5000 });
     }
   });
 
@@ -53,9 +53,9 @@ test.describe('Homepage', () => {
     const second = home.education.tabs[1];
     await tabs.nth(1).click();
     await expect(tabs.nth(1)).toHaveClass(/active/);
-    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="${second.tabId}"]`)).toBeVisible();
-    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="${home.education.tabs[0].tabId}"]`)).toBeHidden();
-    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="${second.tabId}"]`).getByRole('link', { name: second.list.items[0].label, exact: true })).toBeVisible();
+    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="2"]`)).toBeVisible();
+    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="1"]`)).toBeHidden();
+    await expect(page.locator(`.eb-advanced-tabs-zhaw2n2 .eb-tab-wrapper[data-tab-id="2"]`).getByRole('link', { name: second.programs[0].label, exact: true })).toBeVisible();
   });
 
   test('Top Stories paginates 4 posts per page', async ({ page }) => {
@@ -98,8 +98,8 @@ test.describe('Homepage', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto('/');
-    await expect(page.getByText(home.hero.title.title.replace(/<[^>]+>/g, ''), { exact: false }).first()).toBeVisible();
-    await expect(page.locator('.root-eb-row-xy4puiw .eb-counter').first()).toHaveText(String(home.reference.stats[0].counter.value));
+    await expect(page.getByText(home.hero.title.replace(/<[^>]+>/g, ''), { exact: false }).first()).toBeVisible();
+    await expect(page.locator('.root-eb-row-xy4puiw .eb-counter').first()).toHaveText(String(home.reference.stats[0].value));
     await ctx.close();
   });
 });

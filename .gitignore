@@ -1,4 +1,28 @@
+# Dependencias
 node_modules/
+
+# Salidas de compilación (npm run build / dev / pruebas): nunca se suben
+dist/
+dist-*/
+build/
+_site/
 .cache/
 reports/
+test-results/
+playwright-report/
+blob-report/
 tests/visual/output/
+coverage/
+*.log
+npm-debug.log*
+
+# Sistema / editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# Locales
+.env
+.env.*

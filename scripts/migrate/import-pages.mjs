@@ -1,3 +1,6 @@
+// NOTE: data/homepage.json, department.json and research.json were later restructured to hold only
+// content (the design moved into the templates); this script still writes the original migration format.
+//
 // One-off migration tool: extracts the editable content of the hand-templated pages
 // (portada, presentación, investigación) from the crawled WordPress HTML into JSON.
 // The page layout itself lives in src/templates/pages/*.njk.
